@@ -63,6 +63,8 @@ jobs:
     concurrency:
       group: pages
       cancel-in-progress: false
+    outputs:
+      page_url: ${{ steps.pages.outputs.page_url }}
     environment:
       name: github-pages
       url: ${{ steps.pages.outputs.page_url }}
@@ -70,3 +72,24 @@ jobs:
       - name: Publish verified Pages artifact
         id: pages
         uses: actions/deploy-pages@v5
+
+  live:
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          repository: cognizant-ai-labs/agentic-web
+          ref: a54a1e499ad0f8166752795cb13210b87b4eb0e9
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Verify public peer and run official Stage 1 over HTTPS
+        env:
+          SITE: ${{ needs.deploy.outputs.page_url }}
+        run: |
+          node skills/agentify-website/scripts/check_partner.mjs "${SITE%/}/agentready"
+          node conformance/check_site.mjs "${SITE%/}/" --scripted-only --json | tee "$RUNNER_TEMP/check.json"
+          node -e 'const report = require(process.argv[1]); console.log(report.summary); for (const c of report.checks) console.log(c.code, c.status, c.id); if (report.result !== "PASS") process.exitCode = 1' "$RUNNER_TEMP/check.json"

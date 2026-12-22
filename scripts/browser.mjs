@@ -1,4 +1,6 @@
 import { createServer } from 'node:http';
+import { parseExternalAgent } from '../dist/runtime/kernel.js';
+import { safeName } from '../dist/runtime/runner.js';
 import { chromium } from 'playwright-core';
 import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -280,11 +282,14 @@ try {
     return reply(route, script.shift());
   });
   await page.goto(caller);
+  const peerTool = safeName(
+    parseExternalAgent(base + 'agentready', caller).agentName,
+  );
   for (const decision of ['decline', 'allow']) {
     script =
       decision === 'allow'
-        ? ['agentready', 'website_audit_summary', null, null]
-        : ['agentready', null];
+        ? [peerTool, 'website_audit_summary', null, null]
+        : [peerTool, null];
     const result = await page.evaluate(
       async ({ decision, standIn }) => {
         const { Engine } = await import('/runtime/engine.js');
