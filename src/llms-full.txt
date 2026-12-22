@@ -1,0 +1,19 @@
+# AgentReady Web
+
+> Inspect static agent artifacts and machine-readable discovery signals, then download a working two-agent starter.
+
+## How to run
+
+Open [the studio](https://waa68411-star.github.io/agentready-web/). The initial report reads the deployed files. Choose Storefront or Broken site to work offline with deterministic samples. Paste source or enter a public HTTPS folder that permits browser reads. URL audits use credential-free GET requests after destination approval.
+
+## What the results mean
+
+OAW checks use the upstream manifest and network validators. GEO checks cover llms files, JSON-LD, headings, metadata and crawler directives. Run the full Cognizant Stage 1 checker to test actual browser behavior. There is no guaranteed search ranking.
+
+## Agent interface
+
+The [manifest](https://waa68411-star.github.io/agentready-web/agent-manifest.json) exports agentready with coordinator as front agent. Spec validation, GEO analysis and patch generation use read-only website actions. Configure a provider and key in the tab to ask a question. The visitor's selected router receives messages and requested evidence.
+
+## Reuse
+
+The [source](https://github.com/waa68411-star/agentready-web) is MIT licensed with third-party notices. The nsDeploy browser runtime and upstream checker modules are Apache-2.0.

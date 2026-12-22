@@ -1,0 +1,11 @@
+# AgentReady Web
+
+> A free browser tool for inspecting Open Agentic Web networks and AI discovery.
+
+## Resources
+
+- [Audit studio](https://waa68411-star.github.io/agentready-web/)
+- [Manifest](https://waa68411-star.github.io/agentready-web/agent-manifest.json)
+- [Agent network](https://waa68411-star.github.io/agentready-web/agentready.network.json)
+- [Source and instructions](https://github.com/waa68411-star/agentready-web)
+- [Extended guide](https://waa68411-star.github.io/agentready-web/llms-full.txt)

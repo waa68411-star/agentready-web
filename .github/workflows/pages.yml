@@ -1,0 +1,72 @@
+name: Verify and publish
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      AGENTIC_WEB_REF: .agentic-web
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          repository: cognizant-ai-labs/agentic-web
+          ref: a54a1e499ad0f8166752795cb13210b87b4eb0e9
+          path: .agentic-web
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+      - name: Browser, peer interoperability and official Stage 1
+        run: |
+          node .agentic-web/skills/agentify-website/scripts/serve_site.mjs dist --port 4781 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl --retry 4 --retry-connrefused -fsS http://127.0.0.1:4781/ -o /dev/null
+          npm run smoke
+          node .agentic-web/skills/agentify-website/scripts/check_partner.mjs http://127.0.0.1:4781/agentready
+          node .agentic-web/conformance/check_site.mjs http://127.0.0.1:4781/ --local-site --scripted-only
+          unzip -q checks/starter.zip -d checks/starter
+          node .agentic-web/skills/agentify-website/scripts/serve_site.mjs checks/starter --port 4784 &
+          starter=$!
+          trap 'kill "$server" "$starter"' EXIT
+          curl --retry 4 --retry-connrefused -fsS http://127.0.0.1:4784/ -o /dev/null
+          node .agentic-web/conformance/check_site.mjs http://127.0.0.1:4784/ --local-site --scripted-only
+      - uses: actions/upload-pages-artifact@v5
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          path: dist
+          include-hidden-files: true
+
+  deploy:
+    needs: verify
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - name: Publish verified Pages artifact
+        id: pages
+        uses: actions/deploy-pages@v5

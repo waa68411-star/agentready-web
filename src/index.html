@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0a0d11" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; worker-src 'self'; frame-src 'none'; style-src 'self'"
+    />
+    <title>AgentReady Web · Open Agentic Web Validator &amp; GEO Studio</title>
+    <meta
+      name="description"
+      content="Audit Open Agentic Web manifests, network graphs and AI search signals in your browser. Generate a portable starter site for free."
+    />
+    <link
+      rel="canonical"
+      href="https://waa68411-star.github.io/agentready-web/"
+    />
+    <link rel="icon" href="./icon.svg" />
+    <link rel="agent-manifest" href="./agent-manifest.json" />
+    <link rel="stylesheet" href="./style.css" />
+    <meta property="og:title" content="AgentReady Web" />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:url"
+      content="https://waa68411-star.github.io/agentready-web/"
+    />
+    <meta
+      property="og:description"
+      content="Open Agentic Web Validator &amp; Multi-Agent GEO Studio"
+    />
+    <meta
+      property="og:image"
+      content="https://waa68411-star.github.io/agentready-web/og-cover.jpg"
+    />
+    <meta property="og:image:width" content="1344" />
+    <meta property="og:image:height" content="756" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="AgentReady Web" />
+    <meta
+      name="twitter:image"
+      content="https://waa68411-star.github.io/agentready-web/og-cover.jpg"
+    />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "AgentReady Web",
+        "url": "https://waa68411-star.github.io/agentready-web/",
+        "operatingSystem": "Any",
+        "applicationCategory": "DeveloperApplication",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "description": "Browser-based Open Agentic Web and AI search readiness auditor."
+      }
+    </script>
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap top">
+        <a class="logo" href="./"
+          ><img src="icon.svg" width="29" height="29" alt="" />AgentReady
+          <span>Web</span></a
+        >
+        <nav>
+          <a href="#inspector">Inspector</a><a href="#patches">Patches</a
+          ><a href="#assistant">Ask agents</a>
+        </nav>
+        <div class="tools">
+          <a
+            class="github"
+            href="https://github.com/waa68411-star/agentready-web"
+            aria-label="GitHub repository"
+            ><i data-icon="github"></i><span>GitHub</span></a
+          >
+          <button id="settings" aria-controls="dialog">
+            <i data-icon="key"></i><span>Model settings</span>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main class="wrap" id="inspector">
+      <section class="intro">
+        <div class="eyebrow">
+          <b></b>Open Agentic Web <span>/</span> MVP 0.3
+        </div>
+        <h1>Is your site <em>agent-ready?</em></h1>
+        <p>
+          Validate your agent network, check AI search visibility and generate a
+          working starter site.
+        </p>
+        <form id="target">
+          <div class="switch">
+            <button type="button" aria-pressed="true" id="urlMode">
+              <i data-icon="globe"></i>URL</button
+            ><button type="button" aria-pressed="false" id="pasteMode">
+              <i data-icon="code"></i>Paste
+            </button>
+          </div>
+          <input
+            id="url"
+            aria-label="Public site URL"
+            type="url"
+            placeholder="https://example.com/"
+            required
+            spellcheck="false"
+          />
+          <textarea
+            id="source"
+            hidden
+            aria-label="Paste JSON or HTML"
+            placeholder="Paste a manifest, resolved network JSON, HTML, or a bundle…"
+            rows="5"
+            maxlength="1500000"
+            spellcheck="false"
+          ></textarea>
+          <button class="primary" id="run">
+            Run audit <i data-icon="arrow"></i>
+          </button>
+        </form>
+        <div id="hint" hidden>
+          For a bundle, paste
+          {"manifest":{…},"graphs":{"network_name":{…}},"links":{…},"html":"…"}.
+          Pasted source stays in this tab.
+        </div>
+        <div class="presets">
+          <span>Try a sample</span>
+          <button data-preset="self"><i data-icon="pulse"></i>Live site</button>
+          <button data-preset="store"><i data-icon="bag"></i>Storefront</button>
+          <button data-preset="broken">
+            <i data-icon="broken"></i>Broken site
+          </button>
+          <small><i data-icon="lock"></i>Instant mode · No key needed</small>
+        </div>
+        <div id="error" role="alert" hidden></div>
+      </section>
+      <section class="overview" aria-label="Results" aria-live="polite">
+        <article class="score panel">
+          <div class="bar">
+            <h2>Readiness score</h2>
+            <span id="targetName" class="tag">Loading</span>
+          </div>
+          <div class="meter">
+            <div class="dial">
+              <svg viewBox="0 0 164 164" aria-hidden="true">
+                <circle
+                  cx="82"
+                  cy="82"
+                  r="78"
+                  stroke-dasharray="1 4.105"
+                  class="ticks"
+                />
+                <circle cx="82" cy="82" r="65" class="track" />
+                <circle
+                  cx="82"
+                  cy="82"
+                  r="65"
+                  pathLength="100"
+                  stroke-dasharray="0 100"
+                  id="arc"
+                  transform="rotate(-90 82 82)"
+                /></svg
+              ><strong id="total">–</strong><span>OUT OF 100</span>
+            </div>
+            <div class="metrics">
+              <div>
+                <label for="spec">OAW conformance <b id="specNum">–</b></label
+                ><progress id="spec" max="100" value="0"></progress>
+              </div>
+              <div>
+                <label for="geo">AI discovery <b id="geoNum">–</b></label
+                ><progress id="geo" max="100" value="0"></progress>
+              </div>
+            </div>
+          </div>
+          <div class="summary" id="summary"></div>
+        </article>
+        <article class="panel map">
+          <div class="bar">
+            <h2>Agent network</h2>
+            <a href="./agentready.network.json" target="_blank" rel="noopener"
+              >View JSON <i data-icon="external"></i
+            ></a>
+          </div>
+          <div class="stage">
+            <svg
+              class="wires"
+              viewBox="0 0 100 100"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              <path d="M35 50 H45 C54 50 46 15 58 15 H67" />
+              <path d="M35 50 H67" />
+              <path d="M35 50 H45 C54 50 46 85 58 85 H67" />
+              <path
+                class="flow"
+                d="M35 50 H45 C54 50 46 15 58 15 H67 M35 50 H67 M35 50 H45 C54 50 46 85 58 85 H67"
+              />
+            </svg>
+            <button data-agent="coordinator" aria-pressed="true">
+              <i data-icon="nodes"></i>Coordinator
+            </button>
+            <button data-agent="spec_validator">
+              <i data-icon="shield"></i>Spec validator
+            </button>
+            <button data-agent="geo_auditor">
+              <i data-icon="globe"></i>GEO auditor
+            </button>
+            <button data-agent="patch_generator">
+              <i data-icon="code"></i>Patch generator
+            </button>
+          </div>
+          <div class="summary" id="detail"></div>
+        </article>
+      </section>
+      <section class="assistant panel" id="assistant">
+        <div class="bar">
+          <h2><i data-icon="nodes"></i> Ask the agents</h2>
+          <button class="link" id="model">
+            Set up BYOK <i data-icon="arrow"></i>
+          </button>
+        </div>
+        <div id="conversation" role="log"></div>
+        <form id="chat">
+          <input
+            aria-label="Ask the coordinator"
+            id="question"
+            data-agent-check="input"
+            placeholder="What should I fix first?"
+            maxlength="6000"
+            required
+            autocomplete="off"
+          /><button data-agent-check="send" id="send">
+            Send <i data-icon="up"></i>
+          </button>
+        </form>
+      </section>
+      <div class="lower">
+        <section class="panel findings" id="findings">
+          <div class="bar">
+            <h2>Audit findings</h2>
+            <button class="link" id="export">
+              <i data-icon="download"></i>Report
+            </button>
+          </div>
+          <div class="filters">
+            <button data-filter="all" aria-pressed="true">All</button
+            ><button data-filter="issues">Needs work</button
+            ><button data-filter="spec">OAW</button
+            ><button data-filter="geo">GEO</button>
+          </div>
+          <div id="rows"></div>
+          <details class="method">
+            <summary>How scores work</summary>
+            <p>
+              Scores show the share of passed checks among passes, warnings and
+              failures. Reviews and informational notes are excluded. A partial
+              audit covers only available evidence. G checks are discovery
+              heuristics. X checks inspect browser and schema declarations. An
+              in-page score cannot certify runtime behavior, consent or CORS for
+              all callers.
+            </p>
+            <a
+              href="https://github.com/cognizant-ai-labs/agentic-web/tree/main/conformance"
+              >Run the official Stage 1 check ↗</a
+            >
+          </details>
+        </section>
+        <section class="panel patches" id="patches">
+          <div class="bar">
+            <h2>Patch generator</h2>
+            <span class="tag">2-agent starter</span>
+          </div>
+          <p>
+            Preview a clean starter for your domain. Merge the files you need or
+            download a runnable site with the browser runtime.
+          </p>
+          <form id="retarget">
+            <label for="destination">Site base</label
+            ><input
+              id="destination"
+              type="url"
+              required
+              aria-label="Starter site URL"
+            /><button>Apply</button>
+          </form>
+          <div class="codebar">
+            <select aria-label="Generated file" id="file"></select
+            ><button id="copy"><i data-icon="copy"></i>Copy</button>
+          </div>
+          <pre tabindex="0" id="code"></pre>
+          <div class="downloads">
+            <button class="primary" id="zip">
+              <i data-icon="download"></i>Download ZIP</button
+            ><button id="json">Bundle JSON</button>
+          </div>
+        </section>
+      </div>
+      <section class="ecosystem">
+        <h2>Audit at scale</h2>
+        <p>
+          Check files in CI with the
+          <a href="https://github.com/waa68411-star/llms-txt-geo-lint"
+            >MIT GEO CLI ↗</a
+          >
+          or explore four
+          <a href="https://apify.com/baie">Apify Actors &amp; MCP tools ↗</a>
+          for larger jobs.
+        </p>
+        <div>
+          <a href="https://apify.com/baie/llms-geo-readiness-auditor"
+            >GEO readiness ↗</a
+          ><a href="https://apify.com/baie/sitemap-broken-link-auditor"
+            >Sitemap &amp; broken links ↗</a
+          ><a href="https://apify.com/baie/shopify-price-stock-monitor"
+            >Shopify monitoring ↗</a
+          ><a href="https://apify.com/baie/domain-contact-tech-enricher"
+            >Domain enrichment ↗</a
+          >
+        </div>
+      </section>
+      <footer>
+        <span>AgentReady Web · MIT</span
+        ><a href="agent-manifest.json">Manifest</a><a href="links.json">Links</a
+        ><a href="runtime/engine.js">Engine</a
+        ><a
+          href="https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/worldwide_agentic_web_mvp_spec.md"
+          >MVP spec ↗</a
+        >
+      </footer>
+    </main>
+    <section popover id="dialog" aria-labelledby="heading">
+      <form id="profile" autocomplete="off">
+        <div class="bar">
+          <h2 id="heading">Model settings</h2>
+          <button id="close" type="button" aria-label="Close">×</button>
+        </div>
+        <p>
+          Use your own key for live reasoning. Your chosen provider receives
+          your questions, conversation and requested audit evidence. Provider
+          charges may apply.
+        </p>
+        <label
+          >Provider<select id="provider">
+            <option>OpenAI</option>
+            <option>Anthropic</option>
+            <option>Gemini</option>
+            <option>Custom OpenAI-compatible</option>
+          </select></label
+        >
+        <label
+          >Router base URL<input id="router" type="url" required readonly
+        /></label>
+        <label>Model<input id="modelName" required maxlength="140" /></label>
+        <label
+          >API key<input
+            data-agent-check="key"
+            type="password"
+            autocomplete="off"
+            id="key"
+            required
+            placeholder="Paste your provider key"
+        /></label>
+        <p>
+          Save to allow model calls to this router for this tab. Keys stay in
+          memory and clear on reload. Direct browser access requires CORS.
+        </p>
+        <div id="problem" role="alert"></div>
+        <div class="downloads">
+          <button id="forget" type="button">Forget key</button
+          ><button class="primary" data-agent-check="key-save">
+            Save &amp; use model
+          </button>
+        </div>
+      </form>
+    </section>
+    <div id="toast" role="status" hidden></div>
+  </body>
+</html>

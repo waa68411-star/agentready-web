@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.agentic-web/
+.env*
+*.log
+.DS_Store
+checks/
